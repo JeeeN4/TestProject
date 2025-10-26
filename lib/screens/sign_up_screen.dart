@@ -141,7 +141,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 const SizedBox(height: 10),
                 Center(
                   child: Image.asset(
-                    'images/illustrations/Create-Account-4-Streamline-Milano.png',
+                    'assets/images/illustrations/Create-Account-4-Streamline-Milano.png',
                     height: 190,
                     fit: BoxFit.contain,
                   ),

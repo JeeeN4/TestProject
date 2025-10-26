@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:fl_chart/fl_chart.dart';
-
+import 'package:project_capstone_1/providers/consumed_products_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:project_capstone_1/widgets/navbar_widget.dart';
+import 'package:project_capstone_1/models/product_model.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class HomeUserScreen extends StatefulWidget {
   const HomeUserScreen({super.key});
@@ -12,24 +15,18 @@ class HomeUserScreen extends StatefulWidget {
 }
 
 class _HomeUserScreenState extends State<HomeUserScreen> {
-  // DUMMY DATA
-  final double berat = 55; // kg
-  final double tinggi = 160; // cm
-  final int usia = 21; // tahun
+  // Dummy data user
+  final double berat = 55;
+  final double tinggi = 160;
+  final int usia = 21;
   final String gender = "wanita";
-  final String aktivitas = "sedang"; // sedentari, ringan, sedang, berat, sangat berat
+  final String aktivitas = "sedang";
 
-  final double konsumsiGula = 36; // gram
-  final double targetGula = 50; // gram
+  final double konsumsiGula = 36;
+  final double targetGula = 50;
 
-  final List<Map<String, dynamic>> foodLog = [
-    {"nama": "2025-02-01", "kalori": 250, "image": "images/illustrations/nutrition-fact-dummy.png"},
-    {"nama": "2025-12-17", "kalori": 150, "image": "images/illustrations/nutrition-fact-dummy.png"},
-  ];
+  final List<double> trenGulaMingguan = [40, 50, 55, 60, 45, 70, 65];
 
-  final List<double> trenGulaMingguan = [40, 50, 55, 60, 45, 70, 65]; // dummy data (g)
-
-  // Nutrisi harian (contoh: sudah dikonsumsi / target)
   final Map<String, Map<String, double>> nutrisi = {
     "Carbs": {"consumed": 150, "target": 250},
     "Protein": {"consumed": 60, "target": 80},
@@ -38,7 +35,18 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     "Sugar": {"consumed": 36, "target": 50},
   };
 
-  // ===================== PERHITUNGAN =====================
+  @override
+  void initState() {
+    super.initState();
+
+    // Ambil produk yang dikonsumsi hari ini setelah widget selesai build
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final uid = FirebaseAuth.instance.currentUser!.uid;
+      Provider.of<ConsumedProductProvider>(context, listen: false)
+          .fetchTodayConsumedProducts(uid);
+    });
+  }
+
   double hitungBMR() {
     if (gender == "pria") {
       return (10 * berat) + (6.25 * tinggi) - (5 * usia) + 5;
@@ -75,6 +83,32 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     }
   }
 
+  Color getGradeColor(String grade) {
+    switch (grade.toUpperCase()) {
+      case 'A':
+        return const Color.fromARGB(255, 44, 87, 45);
+      case 'B':
+        return const Color.fromARGB(255, 147, 202, 142);
+      case 'C':
+        return Colors.orange.shade200;
+      case 'D':
+        return const Color.fromARGB(255, 160, 71, 71);
+      default:
+        return Colors.grey.shade300;
+    }
+  }
+
+  List<String> _buildNutritionList(Product product) {
+    final List<String> nutrients = [];
+    nutrients.add("Kalori: ${product.kalori} kcal");
+    nutrients.add("Gula: ${product.gula} g");
+    nutrients.add("Garam: ${product.garam} g");
+    nutrients.add("Lemak: ${product.lemak} g");
+    nutrients.add("Protein: ${product.protein} g");
+    nutrients.add("Serat: ${product.serat} g");
+    return nutrients;
+  }
+
   @override
   Widget build(BuildContext context) {
     final double bmr = hitungBMR();
@@ -92,6 +126,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 10),
+
               // ========== GULA HARI INI ==========
               Container(
                 padding: const EdgeInsets.all(16),
@@ -217,8 +252,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                               color: value == targetGula
                                   ? Colors.redAccent
                                   : Colors.grey.shade300,
-                              strokeWidth:
-                                  value == targetGula ? 2 : 0.5,
+                              strokeWidth: value == targetGula ? 2 : 0.5,
                               dashArray: value == targetGula ? [6, 6] : null,
                             ),
                           ),
@@ -228,9 +262,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                               sideTitles: SideTitles(
                                 showTitles: true,
                                 getTitlesWidget: (value, _) {
-                                  const days = [
-                                    "Mon","Tue","Wed","Thu","Fri","Sat","Sun"
-                                  ];
+                                  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
                                   return Text(days[value.toInt() % 7]);
                                 },
                               ),
@@ -283,9 +315,9 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
 
               const SizedBox(height: 20),
 
-              // ========== FOOD LOG ==========
+              // ======== DAILY CONSUMPTION ==========
               const Text(
-                "Today's Food Log",
+                "Daily Consumption",
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
@@ -293,43 +325,84 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
               ),
               const SizedBox(height: 10),
 
-              Column(
-                children: foodLog.map((item) {
-                  return Container(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          child: Image.asset(
-                            item["image"],
-                            height: 50,
-                            width: 50,
-                            fit: BoxFit.cover,
-                          ),
+              Consumer<ConsumedProductProvider>(
+                builder: (context, provider, _) {
+                  final todayProducts = provider.consumedProducts
+                      .where((p) => p.consumedDate != null &&
+                          p.consumedDate!.day == DateTime.now().day &&
+                          p.consumedDate!.month == DateTime.now().month &&
+                          p.consumedDate!.year == DateTime.now().year)
+                      .toList();
+
+                  if (todayProducts.isEmpty) {
+                    return const Text("Belum ada konsumsi hari ini.");
+                  }
+
+                  return Column(
+                    children: todayProducts.map((product) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(item["nama"],
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold)),
-                              Text("Kalori: ${item["kalori"]} kcal",
-                                  style: const TextStyle(fontSize: 12)),
-                            ],
-                          ),
+                        child: Row(
+                          children: [
+                            ClipRRect(
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(18),
+                                bottomLeft: Radius.circular(18),
+                              ),
+                              child: product.imageUrl.isNotEmpty
+                                  ? Image.network(
+                                      product.imageUrl,
+                                      width: 100,
+                                      height: 100,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : const Icon(Icons.fastfood, size: 100),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // Hapus tanggal, langsung tampilkan NutriGrade
+                                    CircleAvatar(
+                                      radius: 12,
+                                      backgroundColor: getGradeColor(product.nutriGrade),
+                                      child: Text(
+                                        product.nutriGrade,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    // Tampilkan daftar nutrisi
+                                    Wrap(
+                                      spacing: 6,
+                                      runSpacing: 4,
+                                      children: _buildNutritionList(product)
+                                          .map((nutrient) => Text(
+                                                nutrient,
+                                                style: const TextStyle(fontSize: 12),
+                                              ))
+                                          .toList(),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      );
+                    }).toList(),
                   );
-                }).toList(),
+                },
               ),
             ],
           ),

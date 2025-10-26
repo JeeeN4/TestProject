@@ -100,11 +100,11 @@ class _CustomNavBarState extends State<CustomNavBar> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-                _buildNavItem("images/icons/home.png", "Home", 0),
-                _buildNavItem("images/icons/list.png", "Product List", 1),
+                _buildNavItem("assets/images/icons/home.png", "Home", 0),
+                _buildNavItem("assets/images/icons/list.png", "Product List", 1),
                 const SizedBox(width: 60), // ruang tombol tengah
-                _buildNavItem("images/icons/fun-facts.png", "Fun Facts", 3),
-                _buildNavItem("images/icons/profile.png", "Profile", 4),
+                _buildNavItem("assets/images/icons/fun-facts.png", "Fun Facts", 3),
+                _buildNavItem("assets/images/icons/profile.png", "Profile", 4),
               ],
             ),
           ),
@@ -147,7 +147,7 @@ class _CustomNavBarState extends State<CustomNavBar> {
                 ),
                 child: Center(
                   child: Image.asset(
-                    "images/icons/scan.png",
+                    "assets/images/icons/scan.png",
                     width: 35,
                   ),
                 ),

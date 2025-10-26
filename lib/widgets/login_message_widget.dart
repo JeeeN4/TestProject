@@ -16,7 +16,7 @@ class LoginMessage extends StatelessWidget {
             children: [
              
               Image.asset(
-                'images/illustrations/Approval-1-Streamline-Milano.png',
+                'assets/images/illustrations/Approval-1-Streamline-Milano.png',
                 height: 225,
                 fit: BoxFit.contain,
               ),

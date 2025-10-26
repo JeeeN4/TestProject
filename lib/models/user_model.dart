@@ -1,49 +1,55 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class UserModel {
   final String name;
   final String gender;
-  final String birthDate; 
-  final double height;
-  final double weight;
+  final DateTime birthDate; 
+  final double heightCm;
+  final double weightKg;
   final String activity;
   final String email;
-  final String password;
 
   UserModel({
     required this.name,
     required this.gender,
     required this.birthDate,
-    required this.height,
-    required this.weight,
+    required this.heightCm,
+    required this.weightKg,
     required this.activity,
     required this.email,
-    required this.password,
   });
-
 
   Map<String, dynamic> toMap() {
     return {
       'name': name,
       'gender': gender,
       'birthDate': birthDate,
-      'height': height,
-      'weight': weight,
+      'heightCm': heightCm,
+      'weightKg': weightKg,
       'activity': activity,
       'email': email,
-      'password': password,
     };
   }
 
-  
   factory UserModel.fromMap(Map<String, dynamic> map) {
+    DateTime parsedBirthDate;
+
+    if (map['birthDate'] is Timestamp) {
+      parsedBirthDate = (map['birthDate'] as Timestamp).toDate();
+    } else if (map['birthDate'] is DateTime) {
+      parsedBirthDate = map['birthDate'] as DateTime;
+    } else {
+      parsedBirthDate = DateTime.now(); // fallback kalau null
+    }
+
     return UserModel(
       name: map['name'] ?? '',
-      gender: map['gender'] ?? '',
-      birthDate: map['birthDate'] ?? '',
-      height: (map['height'] ?? 0).toDouble(),
-      weight: (map['weight'] ?? 0).toDouble(),
-      activity: map['activity'] ?? '',
+      gender: map['gender'] ?? 'Perempuan',
+      birthDate: parsedBirthDate,
+      heightCm: (map['heightCm'] ?? 0).toDouble(),
+      weightKg: (map['weightKg'] ?? 0).toDouble(),
+      activity: map['activity'] ?? 'Sedang',
       email: map['email'] ?? '',
-      password: map['password'] ?? '',
     );
   }
 }

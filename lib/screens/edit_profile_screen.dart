@@ -152,7 +152,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     children: [
                       const SizedBox(height: 40),
                       Image.asset(
-                        'images/illustrations/Reset-Password-3-Streamline-Milano.png',
+                        'assets/images/illustrations/Reset-Password-3-Streamline-Milano.png',
                         height: 180,
                       ),
                       const SizedBox(height: 30),

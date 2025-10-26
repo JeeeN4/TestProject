@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 10),
                 Center(
                   child: Image.asset(
-                    'images/illustrations/Create-Account-3-Streamline-Milano.png',
+                    'assets/images/illustrations/Create-Account-3-Streamline-Milano.png',
                     height: 200,
                     fit: BoxFit.contain,
                   ),

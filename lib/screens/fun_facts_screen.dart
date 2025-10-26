@@ -17,22 +17,22 @@ class _FunFactsScreenState extends State<FunFactsScreen> {
     _SliderPage(
       description:
           "WHO memberikan gambaran takaran gula yang dapat dipertimbangkan yaitu di bawah 5 persen atau sekitar 25 gram (6 sendok teh) per harinya.",
-      image: "images/fun_facts/Being-Healthy-Streamline-Tokyo.png",
+      image: "assets/images/fun_facts/Being-Healthy-Streamline-Tokyo.png",
     ),
     _SliderPage(
       description:
           "Makanan tinggi gula dapat meningkatkan kadar glukosa darah dengan cepat, lalu turun drastis sehingga kamu lebih cepat lapar dan mudah lelah.",
-      image: "images/fun_facts/Order-Groceries-Online-Streamline-Tokyo.png",
+      image: "assets/images/fun_facts/Order-Groceries-Online-Streamline-Tokyo.png",
     ),
     _SliderPage(
       description:
           "Satu bungkus mi instan bisa mengandung lebih dari 1.200 mg natrium, setara dengan 60% batas konsumsi garam harian.",
-      image: "images/fun_facts/Fast-Food-2-Streamline-Tokyo.png",
+      image: "assets/images/fun_facts/Fast-Food-2-Streamline-Tokyo.png",
     ),
     _SliderPage(
       description:
           "Dalam daftar komposisi, bahan yang disebut paling awal berarti jumlahnya paling banyak. Jadi kalau “gula” muncul di urutan pertama, tandanya produk itu sangat manis.",
-      image: "images/fun_facts/Order-Groceries-Online-2-Streamline-Tokyo.png",
+      image: "assets/images/fun_facts/Order-Groceries-Online-2-Streamline-Tokyo.png",
     ),
   ];
 

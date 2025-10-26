@@ -1,19 +1,22 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Product {
-  final String uid;
-  final double gula;
-  final double garam;
-  final double lemak;
-  final double protein;
-  final double serat;
-  final double kalori;
-  final double karbo;
-  final String nutriGrade; // A, B, C, D, E
-  final String imageUrl;
-  final DateTime scanDate; 
+  String? id; // ID dokumen Firestore
+  String uid;
+  double gula;
+  double garam;
+  double lemak;
+  double protein;
+  double serat;
+  double kalori;
+  double karbo;
+  String nutriGrade;
+  String imageUrl;
+  DateTime scanDate;
+   DateTime? consumedDate;
 
   Product({
+    this.id,
     required this.uid,
     required this.gula,
     required this.garam,
@@ -24,10 +27,10 @@ class Product {
     required this.karbo,
     required this.nutriGrade,
     required this.imageUrl,
-    required this.scanDate, 
+    required this.scanDate,
+    required this.consumedDate,
   });
 
- 
   Map<String, dynamic> toMap() {
     return {
       'uid': uid,
@@ -40,13 +43,13 @@ class Product {
       'karbo': karbo,
       'nutriGrade': nutriGrade,
       'imageUrl': imageUrl,
-      'scanDate': Timestamp.fromDate(scanDate), 
+      'scanDate': scanDate.toIso8601String(),
     };
   }
 
-
   factory Product.fromMap(Map<String, dynamic> map) {
     return Product(
+      id: map['id'],
       uid: map['uid'] ?? '',
       gula: (map['gula'] ?? 0).toDouble(),
       garam: (map['garam'] ?? 0).toDouble(),
@@ -55,11 +58,18 @@ class Product {
       serat: (map['serat'] ?? 0).toDouble(),
       kalori: (map['kalori'] ?? 0).toDouble(),
       karbo: (map['karbo'] ?? 0).toDouble(),
-      nutriGrade: map['nutriGrade'] ?? 'C',
+      nutriGrade: map['nutriGrade'] ?? '',
       imageUrl: map['imageUrl'] ?? '',
       scanDate: map['scanDate'] is Timestamp
-        ? (map['scanDate'] as Timestamp).toDate()
-        : DateTime.tryParse(map['scanDate'] ?? '') ?? DateTime.now(),
+          ? (map['scanDate'] as Timestamp).toDate()
+          : DateTime.parse(map['scanDate']),
+      consumedDate: map['consumedDate'] != null
+          ? map['consumedDate'] is Timestamp
+              ? (map['consumedDate'] as Timestamp).toDate()
+              : DateTime.parse(map['consumedDate'])
+          : null,
     );
   }
+
+
 }

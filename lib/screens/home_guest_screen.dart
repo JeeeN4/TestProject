@@ -47,7 +47,7 @@ class HomeGuestScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Image.asset(
-                          "images/illustrations/Order-Groceries-Online-1-Streamline-Milano.png", 
+                          "assets/images/illustrations/Order-Groceries-Online-1-Streamline-Milano.png", 
                           height: 110,
                         ),
                         const SizedBox(width: 10),
@@ -135,7 +135,7 @@ class HomeGuestScreen extends StatelessWidget {
                     const SizedBox(width: 10),
                     
                     Image.asset(
-                      "images/illustrations/Zero-Tasks-3-Streamline-Milano.png",
+                      "assets/images/illustrations/Zero-Tasks-3-Streamline-Milano.png",
                       height: 120,
                     ),
                   ],
@@ -154,7 +154,7 @@ class HomeGuestScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Image.asset(
-                      "images/illustrations/QR-Code-Purchase-3-Streamline-Milano.png", // ganti sesuai nama file
+                      "assets/images/illustrations/QR-Code-Purchase-3-Streamline-Milano.png", // ganti sesuai nama file
                       height: 90,
                     ),
                     const SizedBox(width: 12),

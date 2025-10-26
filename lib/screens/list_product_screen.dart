@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:project_capstone_1/providers/consumed_products_provider.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:project_capstone_1/widgets/navbar_widget.dart';
+import '../providers/product_provider.dart';
+import '../models/product_model.dart';
 
 class ProductListScreen extends StatefulWidget {
   const ProductListScreen({super.key});
@@ -10,32 +15,6 @@ class ProductListScreen extends StatefulWidget {
 }
 
 class _ProductListScreenState extends State<ProductListScreen> {
-  // DUMMY DATA
-  final List<Map<String, dynamic>> productList = [
-    {
-      "image":
-          "images/illustrations/nutrition-fact-dummy.png", 
-      "date": "2025-10-13",
-      "nutrition": "Gula, Protein, Lemak",
-      "grade": "A"
-    },
-    {
-      "image":
-          "images/illustrations/nutrition-fact-dummy.png",
-      "date": "2025-10-12",
-      "nutrition": "Gula, Protein, Lemak",
-      "grade": "D"
-    },
-    {
-      "image":
-          "images/illustrations/nutrition-fact-dummy.png",
-      "date": "2025-10-11",
-      "nutrition": "Gula, Lemak",
-      "grade": "C"
-    },
-  ];
-
-
   Color getGradeColor(String grade) {
     switch (grade.toUpperCase()) {
       case "A":
@@ -49,6 +28,26 @@ class _ProductListScreenState extends State<ProductListScreen> {
       default:
         return Colors.grey;
     }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final uid = FirebaseAuth.instance.currentUser!.uid;
+    Provider.of<ProductProvider>(context, listen: false).fetchProductsByUser(uid);
+  }
+
+  // Fungsi untuk membangun teks nutrisi lengkap beserta nilainya
+  List<String> _buildNutritionList(Product product) {
+    return [
+      'Gula: ${product.gula}',
+      'Garam: ${product.garam}',
+      'Lemak: ${product.lemak}',
+      'Protein: ${product.protein}',
+      'Serat: ${product.serat}',
+      'Kalori: ${product.kalori}',
+      'Karbo: ${product.karbo}',
+    ];
   }
 
   @override
@@ -73,102 +72,147 @@ class _ProductListScreenState extends State<ProductListScreen> {
               ),
               const SizedBox(height: 20),
 
-              // LIST PRODUK
+              // Expanded untuk scrollable list
               Expanded(
-                child: ListView.builder(
-                  itemCount: productList.length,
-                  itemBuilder: (context, index) {
-                    final product = productList[index];
-                    return Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Row(
-                        children: [
-                          // GAMBAR PRODUK
-                          ClipRRect(
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(18),
-                              bottomLeft: Radius.circular(18),
-                            ),
-                            child: Image.network(
-                              product["image"],
-                              width: 100,
-                              height: 100,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
+                child: Consumer<ProductProvider>(
+                  builder: (context, productProvider, _) {
+                    final userProducts = productProvider.products;
 
-                          // INFO PRODUK
-                          Expanded(
-                            child: Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    product['date'],
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
+                    if (userProducts.isEmpty) {
+                      return const Center(
+                        child: Text("Belum ada produk yang discan."),
+                      );
+                    }
+
+                    return SingleChildScrollView(
+                      child: Column(
+                        children: userProducts.map((product) {
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(18),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 4,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                // GAMBAR PRODUK
+                                ClipRRect(
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(18),
+                                    bottomLeft: Radius.circular(18),
                                   ),
-                                  const SizedBox(height: 4),
-                                  Row(
-                                    children: [
-                                      // NUTRITION GRADE
-                                      CircleAvatar(
-                                        radius: 10,
-                                        backgroundColor: getGradeColor(
-                                            product["grade"] ?? "C"),
-                                        child: Text(
-                                          product["grade"],
+                                  child: Image.network(
+                                    product.imageUrl,
+                                    width: 100,
+                                    height: 100,
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+
+                                // INFO PRODUK
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(10),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Tanggal Scan
+                                        Text(
+                                          product.scanDate
+                                              .toLocal()
+                                              .toString()
+                                              .split(' ')[0],
                                           style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
                                             fontWeight: FontWeight.bold,
+                                            fontSize: 14,
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Expanded(
-                                        child: Text(
-                                          product["nutrition"],
-                                          style: const TextStyle(fontSize: 12),
-                                          overflow: TextOverflow.ellipsis,
+                                        const SizedBox(height: 6),
+
+                                        // Grade & Nutrisi
+                                        Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            // NUTRITION GRADE
+                                            CircleAvatar(
+                                              radius: 10,
+                                              backgroundColor:
+                                                  getGradeColor(product.nutriGrade),
+                                              child: Text(
+                                                product.nutriGrade,
+                                                style: const TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+
+                                            // NUTRISI
+                                            Wrap(
+                                              spacing: 6,
+                                              runSpacing: 4,
+                                              children: _buildNutritionList(product)
+                                                  .map((nutrient) => Text(
+                                                        nutrient,
+                                                        style: const TextStyle(
+                                                          fontSize: 12,
+                                                        ),
+                                                      ))
+                                                  .toList(),
+                                            ),
+                                          ],
                                         ),
-                                      ),
-                                    ],
+
+                                        // Tombol aksi
+                                        Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            IconButton(
+                                              icon: const Icon(Icons.delete,
+                                                  color: Colors.redAccent),
+                                              onPressed: () {
+                                                Provider.of<ProductProvider>(context,
+                                                        listen: false)
+                                                    .deleteProduct(product.id!);
+                                              },
+                                            ),
+                                            IconButton(
+                                              icon: const Icon(Icons.check_circle,
+                                                  color: Colors.green),
+                                              onPressed: () async {
+                                                final provider = Provider.of<ConsumedProductProvider>(context, listen: false);
+                                                await provider.moveProductToConsumed(
+                                                  product,
+                                                  onMoved: () {
+                                                    // hapus dari list lokal ProductListScreen supaya langsung hilang
+                                                    setState(() {
+                                                      Provider.of<ProductProvider>(context, listen: false)
+                                                          .products
+                                                          .removeWhere((p) => p.id == product.id);
+                                                    });
+                                                  },
+                                                );
+                                              },
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.delete,
-                                            color: Colors.redAccent),
-                                        onPressed: () {
-                                          // TODO: fungsi delete firestore
-                                        },
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.check_circle,
-                                            color: Colors.green),
-                                        onPressed: () {
-                                          // TODO: fungsi simpan ke todays food log (udah dikonsumsi)
-                                        },
-                                      ),
-                                    ]
-                                    
-                                  ),
-                                ],
-                                
-                              ),
+                                ),
+                              ],
                             ),
-                          ),
-                        ],
+                          );
+                        }).toList(),
                       ),
                     );
                   },
