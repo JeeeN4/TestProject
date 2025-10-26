@@ -9,8 +9,13 @@ import '../services/supabase_service.dart';
 
 class ScanResultScreen extends StatefulWidget {
   final String imagePath;
+  final Map<String, dynamic>? inferenceResult; // hasil dari OCR/YOLO (optional)
 
-  const ScanResultScreen({super.key, required this.imagePath});
+  const ScanResultScreen({
+    super.key,
+    required this.imagePath,
+    this.inferenceResult,
+  });
 
   @override
   State<ScanResultScreen> createState() => _ScanResultScreenState();
@@ -51,24 +56,56 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final dummyProduct = Product(
-      uid: FirebaseAuth.instance.currentUser!.uid,
-      gula: 20,
-      garam: 10,
-      lemak: 5,
-      protein: 14,
-      serat: 0,
-      kalori: 270,
-      karbo: 0,
-      nutriGrade: "B",
-      imageUrl: widget.imagePath,
-      scanDate: DateTime.now(),
-      consumedDate: null,
-    );
+    // Parsing hasil OCR/inference atau gunakan dummy data
+    final pred = widget.inferenceResult ?? {};
+    
+    double parseOrZero(dynamic val) {
+      if (val == null) return 0.0;
+      if (val is num) return val.toDouble();
+      return double.tryParse(val.toString()) ?? 0.0;
+    }
+
+    // Jika ada inference result, gunakan data dari OCR
+    // Jika tidak, gunakan dummy data
+    final Product productData;
+    
+    if (widget.inferenceResult != null) {
+      // Data dari OCR/YOLO
+      productData = Product(
+        uid: FirebaseAuth.instance.currentUser?.uid ?? "guest",
+        gula: parseOrZero(pred["gula"]),
+        garam: parseOrZero(pred["garam"]),
+        lemak: parseOrZero(pred["lemak"]),
+        protein: parseOrZero(pred["protein"]),
+        serat: parseOrZero(pred["serat"]),
+        kalori: parseOrZero(pred["kalori"]),
+        karbo: parseOrZero(pred["karbo"]),
+        nutriGrade: pred["nutriGrade"] ?? "B",
+        imageUrl: widget.imagePath,
+        scanDate: DateTime.now(),
+        consumedDate: null,
+      );
+    } else {
+      // Dummy data (untuk barcode atau mode manual)
+      productData = Product(
+        uid: FirebaseAuth.instance.currentUser!.uid,
+        gula: 20,
+        garam: 10,
+        lemak: 5,
+        protein: 14,
+        serat: 0,
+        kalori: 270,
+        karbo: 0,
+        nutriGrade: "B",
+        imageUrl: widget.imagePath,
+        scanDate: DateTime.now(),
+        consumedDate: null,
+      );
+    }
 
     final productProvider = Provider.of<ProductProvider>(context, listen: false);
-    final bgColor = _getBackgroundColor(dummyProduct.nutriGrade);
-    final nutriImage = _getNutriGradeImage(dummyProduct.nutriGrade);
+    final bgColor = _getBackgroundColor(productData.nutriGrade);
+    final nutriImage = _getNutriGradeImage(productData.nutriGrade);
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -107,18 +144,26 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Image Preview
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.file(
-                            File(widget.imagePath),
-                            height: 150,
-                            width: double.infinity,
-                            fit: BoxFit.cover,
-                          ),
+                          child: File(widget.imagePath).existsSync()
+                              ? Image.file(
+                                  File(widget.imagePath),
+                                  height: 150,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                )
+                              : Image.asset(
+                                  widget.imagePath,
+                                  height: 150,
+                                  width: double.infinity,
+                                  fit: BoxFit.cover,
+                                ),
                         ),
                         const SizedBox(height: 16),
 
-                        
+                        // Nutri Grade & Scan Date
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -128,7 +173,7 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              "Scan date: ${dummyProduct.scanDate.toLocal().toString().split(' ')[0]}", // Hanya tanggal
+                              "Scan date: ${productData.scanDate.toLocal().toString().split(' ')[0]}",
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w500,
@@ -138,6 +183,8 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                           ],
                         ),
                         const SizedBox(height: 20),
+
+                        // Nutrition Facts
                         const Text(
                           "Nutrition Facts",
                           style: TextStyle(
@@ -146,16 +193,17 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _buildNutritionRow("Gula", dummyProduct.gula),
-                        _buildNutritionRow("Garam", dummyProduct.garam),
-                        _buildNutritionRow("Lemak jenuh", dummyProduct.lemak),
-                        _buildNutritionRow("Protein", dummyProduct.protein),
-                        _buildNutritionRow("Kalori", dummyProduct.kalori),
-                        _buildNutritionRow("Karbo", dummyProduct.karbo),
-                        _buildNutritionRow("Serat", dummyProduct.serat),
+                        _buildNutritionRow("Gula", productData.gula),
+                        _buildNutritionRow("Garam", productData.garam),
+                        _buildNutritionRow("Lemak jenuh", productData.lemak),
+                        _buildNutritionRow("Protein", productData.protein),
+                        _buildNutritionRow("Kalori", productData.kalori),
+                        _buildNutritionRow("Karbo", productData.karbo),
+                        _buildNutritionRow("Serat", productData.serat),
 
                         const SizedBox(height: 25),
 
+                        // Action Buttons
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
@@ -190,20 +238,20 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
                                   return;
                                 }
 
-                                // Simpan ke Firebase
+                                // Simpan ke Firebase dengan imageUrl dari Supabase
                                 final product = Product(
                                   uid: FirebaseAuth.instance.currentUser!.uid,
-                                  gula: dummyProduct.gula,
-                                  garam: dummyProduct.garam,
-                                  lemak: dummyProduct.lemak,
-                                  protein: dummyProduct.protein,
-                                  serat: dummyProduct.serat,
-                                  kalori: dummyProduct.kalori,
-                                  karbo: dummyProduct.karbo,
-                                  nutriGrade: dummyProduct.nutriGrade,
-                                  imageUrl: imageUrl,
-                                  scanDate: dummyProduct.scanDate,
-                                  consumedDate: dummyProduct.consumedDate,
+                                  gula: productData.gula,
+                                  garam: productData.garam,
+                                  lemak: productData.lemak,
+                                  protein: productData.protein,
+                                  serat: productData.serat,
+                                  kalori: productData.kalori,
+                                  karbo: productData.karbo,
+                                  nutriGrade: productData.nutriGrade,
+                                  imageUrl: imageUrl, // URL dari Supabase
+                                  scanDate: productData.scanDate,
+                                  consumedDate: productData.consumedDate,
                                 );
 
                                 await productProvider.addProduct(product);
@@ -211,13 +259,15 @@ class _ScanResultScreenState extends State<ScanResultScreen> {
 
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content:
-                                        Text("Produk berhasil ditambahkan!"),
+                                    content: Text("Produk berhasil ditambahkan!"),
                                   ),
                                 );
+                                
                                 Navigator.pushReplacement(
                                   context,
-                                  MaterialPageRoute(builder: (_) => const ProductListScreen()),
+                                  MaterialPageRoute(
+                                    builder: (_) => const ProductListScreen(),
+                                  ),
                                 );
                               },
                               style: ElevatedButton.styleFrom(
