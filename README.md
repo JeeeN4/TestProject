@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 
 # Capstone-Project
 
@@ -17,3 +18,6 @@ For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
 >>>>>>> 7890bb2 (first commit)
+=======
+# SadarProject
+>>>>>>> 729e473f97fb22a8c41e570c814fff04dd1a143d
